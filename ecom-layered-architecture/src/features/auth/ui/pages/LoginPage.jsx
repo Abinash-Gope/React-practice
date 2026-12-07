@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAuth } from "../hooks/authHooks";
+import { useAuth } from "../../hooks/useAuthHook";
 
 const LoginPage = () => {
   let { navigate, register, handleSubmit, reset, errors, loginForm } = useAuth();
@@ -29,7 +29,7 @@ const LoginPage = () => {
             </div>
 
             {/* Form */}
-            <form className="space-y-4">
+            <form onSubmit={handleSubmit(loginForm)} noValidate className="space-y-4">
               {/* Email */}
               <div>
                 <label
@@ -40,14 +40,17 @@ const LoginPage = () => {
                 </label>
 
                 <input
-                  
+                  {...register("email", {
+                    required: "Email is required",
+                  })}
                   id="email"
                   type="email"
                   placeholder="Enter your email"
-                  required
                   className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                 />
-                
+                {errors.email && (
+                  <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>
+                )}
               </div>
 
               {/* Password */}
@@ -70,15 +73,20 @@ const LoginPage = () => {
 
                 <div className="relative">
                   <input
-                    
+                    {...register("password", {
+                      required: "Password is required",
+                      minLength: {
+                        value: 8,
+                        message: "Minimum 8 characters are required",
+                      },
+                    })}
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    required
                     className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 pr-16 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                   />
                   {errors.password && (
-                    <p className="text-red-500">{errors.password.message}</p>
+                    <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>
                   )}
 
                   <button
@@ -94,6 +102,7 @@ const LoginPage = () => {
               {/* Remember Me */}
               <div className="flex items-center">
                 <input
+                  {...register("remember")}
                   id="remember"
                   type="checkbox"
                   className="h-4 w-4 rounded border-gray-300"
@@ -139,7 +148,7 @@ const LoginPage = () => {
               Don't have an account?{" "}
               <a
                 onClick={() => navigate("/register")}
-                className="font-semibold text-black hover:underline"
+                className="cursor-pointer font-semibold text-black hover:underline"
               >
                 Create account
               </a>

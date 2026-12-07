@@ -1,9 +1,7 @@
 import React, { useState } from "react";
-import { useAuth } from "../hooks/authHooks";
+import { useAuth } from "../../hooks/useAuthHook";
 
 const RegisterPage = () => {
-  let { navigate, register, handleSubmit, errors, registerForm, watch } =
-    useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -33,7 +31,7 @@ const RegisterPage = () => {
             </div>
 
             {/* Form */}
-            <form className="space-y-3">
+            <form onSubmit={handleSubmit(registerForm)} noValidate className="space-y-3">
               {/* Name + Email */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Full Name */}
@@ -49,10 +47,8 @@ const RegisterPage = () => {
                     id="name"
                     type="text"
                     placeholder="Full name"
-                    required
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                   />
-                  
                 </div>
 
                 {/* Email */}
@@ -65,14 +61,11 @@ const RegisterPage = () => {
                   </label>
 
                   <input
-                   
                     id="email"
                     type="email"
                     placeholder="Email address"
-                    required
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                   />
-                  
                 </div>
               </div>
 
@@ -89,16 +82,11 @@ const RegisterPage = () => {
 
                   <div className="relative">
                     <input
-                      
                       id="password"
                       type={showPassword ? "text" : "password"}
                       placeholder="Password"
-                      required
                       className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-14 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                     />
-                    {errors.password && (
-                      <p className="text-red-500">{errors.password.message}</p>
-                    )}
 
                     <button
                       type="button"
@@ -121,14 +109,22 @@ const RegisterPage = () => {
 
                   <div className="relative">
                     <input
-                      
+                      {...register("confirmPassword", {
+                        required: "Confirm Password is required",
+                        validate: (value) =>
+                          value === watch("password") ||
+                          "Passwords do not match",
+                      })}
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder="Confirm password"
-                      required
                       className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-14 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-200"
                     />
-                    
+                    {errors.confirmPassword && (
+                      <p className="mt-1 text-xs text-red-500">
+                        {errors.confirmPassword.message}
+                      </p>
+                    )}
 
                     <button
                       type="button"
@@ -144,33 +140,40 @@ const RegisterPage = () => {
               </div>
 
               {/* Terms */}
-              <div className="flex items-start pt-1">
-                <input
-                  id="terms"
-                  type="checkbox"
-                  required
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300"
-                />
+              <div>
+                <div className="flex items-start pt-1">
+                  <input
+                    {...register("terms", {
+                      required: "You must agree to the Terms & Conditions",
+                    })}
+                    id="terms"
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300"
+                  />
 
-                <label
-                  htmlFor="terms"
-                  className="ml-2 text-xs leading-5 text-gray-500"
-                >
-                  I agree to the{" "}
-                  <a
-                    href="#"
-                    className="font-medium text-black hover:underline"
+                  <label
+                    htmlFor="terms"
+                    className="ml-2 text-xs leading-5 text-gray-500"
                   >
-                    Terms & Conditions
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="#"
-                    className="font-medium text-black hover:underline"
-                  >
-                    Privacy Policy
-                  </a>
-                </label>
+                    I agree to the{" "}
+                    <a
+                      href="#"
+                      className="font-medium text-black hover:underline"
+                    >
+                      Terms & Conditions
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="#"
+                      className="font-medium text-black hover:underline"
+                    >
+                      Privacy Policy
+                    </a>
+                  </label>
+                </div>
+                {errors.terms && (
+                  <p className="mt-1 text-xs text-red-500">{errors.terms.message}</p>
+                )}
               </div>
 
               {/* Register */}
@@ -205,7 +208,7 @@ const RegisterPage = () => {
               Already have an account?{" "}
               <a
                 onClick={() => navigate("/")}
-                className="font-semibold text-black hover:underline"
+                className="cursor-pointer font-semibold text-black hover:underline"
               >
                 Login
               </a>
