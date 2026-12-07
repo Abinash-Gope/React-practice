@@ -20,13 +20,6 @@ const App = () => {
     }
   };
 
-  let totalPages = Math.ceil(product?.total / limit);
-  console.log(totalPages);
-
-  useEffect(() => {
-    getAllProducts();
-  }, [page]);
-
   return (
     <div className="min-h-screen bg-gray-100 px-6 py-10">
       <div className="mx-auto max-w-7xl">
